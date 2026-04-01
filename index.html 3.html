@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌿 Plant Identifier</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+      padding: 20px;
+      background: #f0fff0;
+      color: #2d4f2d;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+
+    input, button {
+      font-size: 1em;
+      margin: 10px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 1px solid #2d4f2d;
+    }
+
+    button {
+      background-color: #2d4f2d;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #3b6a3b;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+
+    #preview {
+      margin-top: 15px;
+      max-width: 90%;
+      border-radius: 10px;
+      border: 2px solid #2d4f2d;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌿 Plant Identifier</h1>
+
+  <!-- Input allows camera & gallery -->
+  <input type="file" id="imageInput" accept="image/*" capture="environment" />
+  <br>
+  <button onclick="identifyPlant()">Identify Plant</button>
+
+  <p id="result"></p>
+  <img id="preview" src="" alt="" />
+
+  <script>
+    async function identifyPlant() {
+      const fileInput = document.getElementById("imageInput");
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("Please select or take a photo!");
+        return;
+      }
+
+      // Show photo preview
+      const preview = document.getElementById("preview");
+      preview.src = URL.createObjectURL(file);
+
+      document.getElementById("result").innerText = "🌱 Identifying...";
+
+      const formData = new FormData();
+      formData.append("images", file);
+
+      try {
+        // Using CORS proxy to avoid browser CORS issues
+        const response = await fetch("https://cors-anywhere.herokuapp.com/https://api.plantnet.org/v2/identify", {
+          method: "POST",
+          headers: {
+            "Api-Key": "2b10avr1DxIKPI6MacKsORChO" 
+          },
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.suggestions && data.suggestions.length > 0) {
+          const best = data.suggestions[0];
+          document.getElementById("result").innerText =
+            `🌿 This looks like: ${best.plant_name} (confidence: ${(best.probability * 100).toFixed(1)}%)`;
+        } else {
+          document.getElementById("result").innerText =
+            "❌ Couldn’t identify — try a clearer photo.";
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById("result").innerText =
+          "⚠️ Error identifying plant. Make sure your API key is correct.";
+      }
+    }
+  </script>
+</body>
+</html>
